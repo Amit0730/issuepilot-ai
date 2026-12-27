@@ -43,13 +43,14 @@ GEMINI_API_KEY=your_key
 
 Get a key from [Google AI Studio](https://aistudio.google.com/apikey). Never commit this file.
 
+Optional: `GEMINI_MODEL` picks another model. The default is `gemini-3.5-flash-lite`.
+
 You can also type a key into the dashboard at `/app`. It is kept only until you reload the page and is sent to the app's server with each request.
 
-## Known issues
+## Limits
 
-- **The AI analysis does not work at the moment.** The app asks for `gemini-1.5-flash`, which Google has [shut down](https://ai.google.dev/gemini-api/docs/changelog). Change the model name in both files under `src/app/api/`.
-- Issues without a description cannot be analysed.
-- Private repositories are not supported.
+- Only public repositories work.
+- Very long issues are sent in full, so they use more of your Gemini quota.
 
 ## Built with
 

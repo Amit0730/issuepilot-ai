@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+
 export async function POST(req: NextRequest) {
   try {
     const { issueTitle, issueBody, issueLabels, apiKey } = await req.json();
 
-    if (!issueTitle || !issueBody) {
+    // GitHub sends null for an issue without a description. That is worth pointing out, not an error.
+    if (!issueTitle) {
       return NextResponse.json({ error: 'Missing issue information.' }, { status: 400 });
     }
 
@@ -16,7 +19,7 @@ export async function POST(req: NextRequest) {
     }
 
     const genAI = new GoogleGenerativeAI(aiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: MODEL });
 
     const prompt = `
 You are an expert open-source maintainer and issue triage assistant.
@@ -25,7 +28,7 @@ Analyze the following GitHub issue and provide a structured JSON response.
 Issue Title: ${issueTitle}
 Labels: ${issueLabels?.join(', ')}
 Issue Body:
-${issueBody}
+${issueBody || '(The issue has no description.)'}
 
 Please respond ONLY with a valid JSON object using the following structure:
 {

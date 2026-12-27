@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenerativeAI } from '@google/generative-ai';
 
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+
 export async function POST(req: NextRequest) {
   try {
     const { issueTitle, issueBody, otherIssues, apiKey } = await req.json();
@@ -16,7 +18,7 @@ export async function POST(req: NextRequest) {
     }
 
     const genAI = new GoogleGenerativeAI(aiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
+    const model = genAI.getGenerativeModel({ model: MODEL });
 
     const prompt = `
 You are an issue triage assistant. I have a NEW issue and a list of EXISTING issues.
@@ -24,7 +26,7 @@ Determine if the new issue is potentially a duplicate of any existing issues.
 
 NEW ISSUE:
 Title: ${issueTitle}
-Body: ${issueBody}
+Body: ${issueBody || '(The issue has no description.)'}
 
 EXISTING ISSUES (Paste):
 ${otherIssues}
