@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IssuePilot AI
 
-## Getting Started
+Helps maintainers sort GitHub issues. Paste the link of a public issue and it suggests a type, a priority and labels, lists what information is missing, and drafts a reply.
 
-First, run the development server:
+![The start page of IssuePilot AI](docs/screenshot.png)
+
+## Features
+
+- Type, priority and severity of the issue
+- A short summary: problem, expected behaviour, impact and evidence
+- Suggested labels, each with a reason
+- A checklist of missing details, such as steps to reproduce or logs, and a completeness score
+- A polite reply that you can copy
+- A duplicate check against other issues that you paste in
+- Copy the result as Markdown or download it as JSON
+
+IssuePilot only makes suggestions. It never changes anything on GitHub.
+
+## How it works
+
+1. The browser loads the issue from the public GitHub API, without a login. GitHub limits how many requests you can make per hour.
+2. The text goes to `src/app/api/analyze/route.ts`, which asks Gemini for a structured answer.
+3. The duplicate check uses `src/app/api/duplicate/route.ts` in the same way.
+
+## Run it locally
+
+You need Node.js 20.9 or newer.
 
 ```bash
+git clone https://github.com/Amit0730/issuepilot-ai.git
+cd issuepilot-ai
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a file named `.env.local` to turn on the AI part:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+GEMINI_API_KEY=your_key
+```
 
-## Learn More
+Get a key from [Google AI Studio](https://aistudio.google.com/apikey). Never commit this file.
 
-To learn more about Next.js, take a look at the following resources:
+You can also type a key into the dashboard at `/app`. It is kept only until you reload the page and is sent to the app's server with each request.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Known issues
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **The AI analysis does not work at the moment.** The app asks for `gemini-1.5-flash`, which Google has [shut down](https://ai.google.dev/gemini-api/docs/changelog). Change the model name in both files under `src/app/api/`.
+- Issues without a description cannot be analysed.
+- Private repositories are not supported.
 
-## Deploy on Vercel
+## Built with
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Next.js 16, React 19, TypeScript, Tailwind CSS, shadcn/ui, Google Generative AI SDK
